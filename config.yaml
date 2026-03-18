@@ -1,0 +1,174 @@
+# ─────────────────────────────────────────────
+#  Portafolio de Acciones — Configuración
+# ─────────────────────────────────────────────
+
+# Notification settings
+# NOTE: 'both' activates BUY + SELL in a single run.
+#       If true, it overrides individual settings.
+#       If false, 'buy' and 'sell' control each independently.
+notifications:
+  buy: true
+  sell: true
+  both: false
+
+# Scheduler: how often to fetch prices during market hours (minutes)
+scheduler:
+  interval_minutes: 5
+
+# Market hours (NYSE, America/New_York timezone)
+market:
+  timezone: "America/New_York"
+  open: "09:30"
+  close: "16:00"
+
+# Historical data sources used to backfill missing trading days.
+data_sources:
+  # FIX F-05: Use a path relative to this file's directory, or an absolute
+  # path to wherever your parquet cache lives.  Avoid hardcoding /home/<user>/...
+  # so the project works on any machine without editing this file.
+  # If the file does not exist, historical backfill falls back to yfinance.
+  #
+  # Example relative path (parquet in a sibling 'cache/' directory):
+  #   historical_prices_parquet: "cache/prices.parquet"
+  # Example using an env variable (set PARQUET_PATH in your shell or .env):
+  #   historical_prices_parquet: ""   # and handle in code via os.environ
+  historical_prices_parquet: "cache/prices.parquet"
+
+  # Path to the Excel workbook used to read portfolio states (Stocks sheet).
+  # Place a copy of the xlsx in the same directory as this file and use just
+  # the filename, or provide an absolute path.
+  portfolio_workbook: "portafolio_de_acciones.xlsx"
+
+  # FIX F-03: Google Sheets PUBLISHED CSV URL (for price fallback).
+  # This MUST be the CSV export URL, NOT the browser edit URL.
+  # Steps to get the correct URL:
+  #   1. Open your Google Sheet
+  #   2. File → Share → Publish to web
+  #   3. Select the sheet with prices, choose "Comma-separated values (.csv)"
+  #   4. Click "Publish" and copy the URL — it looks like:
+  #        https://docs.google.com/spreadsheets/d/<ID>/pub?gid=<GID>&single=true&output=csv
+  #
+  # If left empty, the GSheets fallback is disabled (yfinance is the only source).
+  # The edit URL (.../edit?usp=sharing) does NOT work here — it returns HTML.
+  google_sheets_prices_url: ""
+
+# ─── Stocks ───────────────────────────────────
+# type: 'signal' = generates BUY/SELL alerts
+#       'watch'  = tracked but no alerts
+#
+# threshold: multiplier for BUY/SELL bands
+#   BUY  when live_price <= last_op_price / threshold
+#   SELL when live_price >= last_op_price * threshold
+#
+# threshold2: RESERVED — defined here for future use (second alert band).
+#   Currently not used by the signal detection engine.
+#
+# last_op_price: price of the last BUY or SELL transaction.
+#   Auto-populated by migrate.py from the Stocks sheet.
+#   Auto-updated by the app after each signal fires.
+#   No manual input needed.
+#
+# color: hex color for dashboard display
+# ──────────────────────────────────────────────
+stocks:
+  AAPL:
+    type: signal
+    threshold: 1.02
+    threshold2: 1.022
+    color: "#93c47d"
+
+  AMD:
+    type: signal
+    threshold: 1.02
+    threshold2: 1.022
+    color: "#e06666"
+
+  AMZN:
+    type: signal
+    threshold: 1.02
+    threshold2: 1.022
+    color: null
+
+  BRK-B: # Yahoo Finance uses BRK-B (was BRK.B in Google Sheets)
+    type: signal
+    threshold: 1.02
+    threshold2: 1.022
+    color: null
+
+  CAR:
+    type: signal
+    threshold: 1.02
+    threshold2: 1.022
+    color: null
+
+  DELL:
+    type: signal
+    threshold: 1.02
+    threshold2: 1.022
+    color: null
+
+  MSFT:
+    type: signal
+    threshold: 1.02
+    threshold2: 1.022
+    color: null
+
+  GOOG:
+    type: signal
+    threshold: 1.02
+    threshold2: 1.022
+    color: null
+
+  META:
+    type: signal
+    threshold: 1.02
+    threshold2: 1.022
+    color: null
+
+  NVDA:
+    type: signal
+    threshold: 1.02
+    threshold2: 1.022
+    color: null
+
+  SPY:
+    type: watch
+    threshold: 1.02
+    threshold2: 1.022
+    color: null
+
+  LRCX:
+    type: watch
+    threshold: 1.02 
+    threshold2: 1.022
+    color: null
+
+  TSLA:
+    type: watch
+    threshold: 1.02
+    threshold2: 1.022
+    color: null
+
+# ─── Benchmarks ───────────────────────────────
+# Used for ROI comparison chart (Portfolio vs S&P 500 vs NASDAQ-100)
+benchmarks:
+  sp500: "^GSPC"
+  nasdaq100: "^NDX"
+  history_download:
+    provider: "stooq"
+    # Stooq symbol notes:
+    #   - Use "spy.us" (ETF) for S&P 500, NOT "^gspc".
+    #     The caret (^) gets percent-encoded to %5E by HTTP libraries,
+    #     which causes Stooq to return an error page instead of CSV.
+    #     "spy.us" has < 0.1% tracking error vs the index and works reliably.
+    #   - "^ndx" works because requests passes it literally when it is
+    #     already in the URL string (not in a params dict), but "ndx.us"
+    #     is safer if you ever see "Missing column 'Date'" errors.
+    sp500_symbol: "spy.us"
+    nasdaq100_symbol: "^ndx"
+
+# ─── Portfolio baseline ────────────────────────
+# The date and portfolio value used as ROI = 1.0 baseline.
+# Set to the first date in your Portafolio sheet.
+portfolio:
+  baseline_date: "2024-04-09"
